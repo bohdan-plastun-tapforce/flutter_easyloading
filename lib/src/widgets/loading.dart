@@ -45,7 +45,7 @@ class _FlutterEasyLoadingState extends State<FlutterEasyLoading> {
   void initState() {
     super.initState();
     _overlayEntry = EasyLoadingOverlayEntry(
-      builder: (BuildContext context) => EasyLoading.instance.w ?? Container(),
+      builder: (_) => EasyLoading.instance.w ?? Container(),
     );
     EasyLoading.instance.overlayEntry = _overlayEntry;
   }
