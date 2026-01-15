@@ -25,8 +25,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../theme.dart';
 import '../easy_loading.dart';
+import '../theme.dart';
 
 //https://docs.flutter.dev/development/tools/sdk/release-notes/release-notes-3.0.0
 T? _ambiguate<T>(T? value) => value;
@@ -65,31 +65,27 @@ class EasyLoadingContainerState extends State<EasyLoadingContainer>
 
   //https://docs.flutter.dev/development/tools/sdk/release-notes/release-notes-3.0.0
   bool get isPersistentCallbacks =>
-      _ambiguate(SchedulerBinding.instance)!.schedulerPhase ==
-      SchedulerPhase.persistentCallbacks;
+      _ambiguate(SchedulerBinding.instance)!.schedulerPhase == SchedulerPhase.persistentCallbacks;
 
   @override
   void initState() {
     super.initState();
     if (!mounted) return;
     _status = widget.status;
-    _alignment = (widget.indicator == null && widget.status?.isNotEmpty == true)
-        ? EasyLoadingTheme.alignment(widget.toastPosition)
-        : AlignmentDirectional.center;
-    _dismissOnTap =
-        widget.dismissOnTap ?? (EasyLoadingTheme.dismissOnTap ?? false);
-    _ignoring =
-        _dismissOnTap ? false : EasyLoadingTheme.ignoring(widget.maskType);
+    _alignment = (widget.status?.isNotEmpty == true)
+        ? AlignmentDirectional.center
+        : EasyLoadingTheme.alignment(widget.toastPosition);
+    _dismissOnTap = widget.dismissOnTap ?? (EasyLoadingTheme.dismissOnTap ?? false);
+    _ignoring = _dismissOnTap ? false : EasyLoadingTheme.ignoring(widget.maskType);
     _maskColor = EasyLoadingTheme.maskColor(widget.maskType);
-    _animationController = AnimationController(
-      vsync: this,
-      duration: EasyLoadingTheme.animationDuration,
-    )..addStatusListener((status) {
-        bool isCompleted = widget.completer?.isCompleted ?? false;
-        if (status == AnimationStatus.completed && !isCompleted) {
-          widget.completer?.complete();
-        }
-      });
+    _animationController =
+        AnimationController(vsync: this, duration: EasyLoadingTheme.animationDuration)
+          ..addStatusListener((status) {
+            bool isCompleted = widget.completer?.isCompleted ?? false;
+            if (status == AnimationStatus.completed && !isCompleted) {
+              widget.completer?.complete();
+            }
+          });
     show(widget.animation);
   }
 
@@ -102,9 +98,9 @@ class EasyLoadingContainerState extends State<EasyLoadingContainer>
   Future<void> show(bool animation) {
     if (isPersistentCallbacks) {
       Completer<void> completer = Completer<void>();
-      _ambiguate(SchedulerBinding.instance)!.addPostFrameCallback((_) =>
-          completer
-              .complete(_animationController.forward(from: animation ? 0 : 1)));
+      _ambiguate(SchedulerBinding.instance)!.addPostFrameCallback(
+        (_) => completer.complete(_animationController.forward(from: animation ? 0 : 1)),
+      );
       return completer.future;
     } else {
       return _animationController.forward(from: animation ? 0 : 1);
@@ -114,9 +110,9 @@ class EasyLoadingContainerState extends State<EasyLoadingContainer>
   Future<void> dismiss(bool animation) {
     if (isPersistentCallbacks) {
       Completer<void> completer = Completer<void>();
-      _ambiguate(SchedulerBinding.instance)!.addPostFrameCallback((_) =>
-          completer
-              .complete(_animationController.reverse(from: animation ? 1 : 0)));
+      _ambiguate(SchedulerBinding.instance)!.addPostFrameCallback(
+        (_) => completer.complete(_animationController.reverse(from: animation ? 1 : 0)),
+      );
       return completer.future;
     } else {
       return _animationController.reverse(from: animation ? 1 : 0);
@@ -136,49 +132,52 @@ class EasyLoadingContainerState extends State<EasyLoadingContainer>
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: _alignment,
-      children: <Widget>[
-        AnimatedBuilder(
-          animation: _animationController,
-          builder: (BuildContext context, Widget? child) {
-            return Opacity(
-              opacity: _animationController.value,
-              child: IgnorePointer(
-                ignoring: _ignoring,
-                child: _dismissOnTap
-                    ? GestureDetector(
-                        onTap: _onTap,
-                        behavior: HitTestBehavior.translucent,
-                        child: Container(
+    return RepaintBoundary(
+      child: Stack(
+        alignment: _alignment,
+        children: <Widget>[
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (BuildContext context, Widget? child) {
+              return Opacity(
+                opacity: _animationController.value,
+                child: IgnorePointer(
+                  ignoring: _ignoring,
+                  child: _dismissOnTap
+                      ? GestureDetector(
+                          onTap: _onTap,
+                          behavior: HitTestBehavior.translucent,
+                          child: Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: _maskColor,
+                          ),
+                        )
+                      : Container(
                           width: double.infinity,
                           height: double.infinity,
                           color: _maskColor,
                         ),
-                      )
-                    : Container(
-                        width: double.infinity,
-                        height: double.infinity,
-                        color: _maskColor,
-                      ),
-              ),
-            );
-          },
-        ),
-        AnimatedBuilder(
-          animation: _animationController,
-          builder: (BuildContext context, Widget? child) {
-            return EasyLoadingTheme.loadingAnimation.buildWidget(
-              _Indicator(
-                status: _status,
-                indicator: widget.indicator,
-              ),
-              _animationController,
-              _alignment,
-            );
-          },
-        ),
-      ],
+                ),
+              );
+            },
+          ),
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (BuildContext context, Widget? child) {
+              return EasyLoadingTheme.loadingAnimation.buildWidget(
+                _Indicator(
+                  status: _status,
+                  indicator: widget.indicator,
+                  top: widget.toastPosition == EasyLoadingToastPosition.top,
+                ),
+                _animationController,
+                _alignment,
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -186,24 +185,20 @@ class EasyLoadingContainerState extends State<EasyLoadingContainer>
 class _Indicator extends StatelessWidget {
   final Widget? indicator;
   final String? status;
+  final bool top;
 
-  const _Indicator({
-    required this.indicator,
-    required this.status,
-  });
+  const _Indicator({required this.indicator, required this.status, required this.top});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(50.0),
+      margin: EdgeInsets.all(top ? 64.0 : 50.0),
       decoration: BoxDecoration(
         color: EasyLoadingTheme.backgroundColor,
-        borderRadius: BorderRadius.circular(
-          EasyLoadingTheme.radius,
-        ),
+        borderRadius: BorderRadius.circular(EasyLoadingTheme.radius),
         boxShadow: EasyLoadingTheme.boxShadow,
       ),
-      padding: EasyLoadingTheme.contentPadding,
+      padding: status != null ? EdgeInsets.all(18) : EasyLoadingTheme.contentPadding,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -211,19 +206,14 @@ class _Indicator extends StatelessWidget {
         children: <Widget>[
           if (indicator != null)
             Container(
-              margin: status?.isNotEmpty == true
-                  ? EasyLoadingTheme.textPadding
-                  : EdgeInsets.zero,
+              margin: status?.isNotEmpty == true ? EdgeInsets.only(bottom: 8) : EdgeInsets.zero,
               child: indicator,
             ),
           if (status != null)
             Text(
               status!,
               style: EasyLoadingTheme.textStyle ??
-                  TextStyle(
-                    color: EasyLoadingTheme.textColor,
-                    fontSize: EasyLoadingTheme.fontSize,
-                  ),
+                  TextStyle(color: EasyLoadingTheme.textColor, fontSize: EasyLoadingTheme.fontSize),
               textAlign: EasyLoadingTheme.textAlign,
             ),
         ],

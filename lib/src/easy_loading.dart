@@ -25,13 +25,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import './widgets/container.dart';
-import './widgets/progress.dart';
-import './widgets/indicator.dart';
-import './widgets/overlay_entry.dart';
-import './widgets/loading.dart';
 import './animations/animation.dart';
 import './theme.dart';
+import './widgets/container.dart';
+import './widgets/indicator.dart';
+import './widgets/loading.dart';
+import './widgets/overlay_entry.dart';
+import './widgets/progress.dart';
 
 /// loading style
 enum EasyLoadingStyle {
@@ -198,11 +198,12 @@ class EasyLoading {
   Timer? _timer;
 
   Widget? get w => _w;
+
   GlobalKey<EasyLoadingContainerState>? get key => _key;
+
   GlobalKey<EasyLoadingProgressState>? get progressKey => _progressKey;
 
-  final List<EasyLoadingStatusCallback> _statusCallbacks =
-      <EasyLoadingStatusCallback>[];
+  final List<EasyLoadingStatusCallback> _statusCallbacks = <EasyLoadingStatusCallback>[];
 
   factory EasyLoading() => _instance;
   static final EasyLoading _instance = EasyLoading._internal();
@@ -230,6 +231,7 @@ class EasyLoading {
   }
 
   static EasyLoading get instance => _instance;
+
   static bool get isShow => _instance.w != null;
 
   /// init EasyLoading
@@ -258,6 +260,7 @@ class EasyLoading {
       maskType: maskType,
       dismissOnTap: dismissOnTap,
       w: w,
+      toastPosition: EasyLoadingToastPosition.top,
     );
   }
 
@@ -281,8 +284,7 @@ class EasyLoading {
 
     if (_instance.w == null || _instance.progressKey == null) {
       if (_instance.key != null) await dismiss(animation: false);
-      GlobalKey<EasyLoadingProgressState> _progressKey =
-          GlobalKey<EasyLoadingProgressState>();
+      GlobalKey<EasyLoadingProgressState> _progressKey = GlobalKey<EasyLoadingProgressState>();
       Widget w = EasyLoadingProgress(
         key: _progressKey,
         value: value,
